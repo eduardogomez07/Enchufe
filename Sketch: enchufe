@@ -1,0 +1,60 @@
+/* 
+  Sketch unificado de Arduino IoT Cloud
+  https://create.arduino.cc/cloud/things/75651cd7-a16a-4501-9381-55f55e4804a2
+*/
+
+#include <ArduinoIoTCloud.h>
+#include <Arduino_ConnectionHandler.h>
+
+// 🔹 CREDENCIALES (reemplaza con tus datos)
+const char DEVICE_LOGIN_NAME[]  = "bd924ac5-0c86-41eb-b6a3-51c7e6c75909";
+
+const char SSID[]               = "TU_WIFI";          // 👉 poné acá el nombre de tu WiFi
+const char PASS[]               = "TU_PASSWORD";      // 👉 poné acá la contraseña de tu WiFi
+const char DEVICE_KEY[]         = "TU_DEVICE_KEY";    // 👉 poné acá la Device Key de Arduino IoT Cloud
+
+// 🔹 Variables de IoT Cloud
+bool enchufe;
+
+// Prototipo de función
+void onEnchufeChange();
+
+// Configuración de propiedades de IoT Cloud
+void initProperties() {
+  ArduinoCloud.setBoardId(DEVICE_LOGIN_NAME);
+  ArduinoCloud.setSecretDeviceKey(DEVICE_KEY);
+  ArduinoCloud.addProperty(enchufe, READWRITE, ON_CHANGE, onEnchufeChange);
+}
+
+// Conexión WiFi
+WiFiConnectionHandler ArduinoIoTPreferredConnection(SSID, PASS);
+
+void setup() {
+  // Inicializar Serial
+  Serial.begin(9600);
+  pinMode(2, OUTPUT);
+  digitalWrite(2, LOW);
+  delay(1500);
+
+  // Inicializar propiedades y conexión a la nube
+  initProperties();
+  ArduinoCloud.begin(ArduinoIoTPreferredConnection);
+
+  // Nivel de debug
+  setDebugMessageLevel(2);
+  ArduinoCloud.printDebugInfo();
+}
+
+void loop() {
+  ArduinoCloud.update();
+  // Código adicional tuyo puede ir aquí
+}
+
+// Función de callback: se ejecuta cuando cambia el valor de "enchufe"
+void onEnchufeChange() {
+  if (enchufe) {
+    digitalWrite(2, LOW);
+  } else {
+    digitalWrite(2, HIGH);
+  }
+}
