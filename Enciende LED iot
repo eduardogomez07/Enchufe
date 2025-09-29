@@ -1,0 +1,73 @@
+/*
+  Enciende LED con IOT en Arduino Cloud
+*/
+
+#include <ArduinoIoTCloud.h>
+#include <Arduino_ConnectionHandler.h>
+
+// ---------- CONFIGURACIÓN WiFi ----------
+const char SSID[]     = "TuWiFi";    // <-- Cambiar por tu red WiFi
+const char PASS[]     = "TuClave";   // <-- Cambiar por tu contraseña
+
+// ---------- CONFIGURACIÓN IoT Cloud ----------
+const char THING_ID[] = "ef7a1317-ed47-49b6-b5ca-65fee29ded2b"; // <-- Tu Thing ID de Arduino Cloud
+
+// Variable que se controla desde el Dashboard
+bool boton;
+
+// Objeto de conexión
+WiFiConnectionHandler ArduinoIoTPreferredConnection(SSID, PASS);
+
+// ---------- PROTOTIPO CALLBACK ----------
+void onBotonChange();
+
+// ---------- PROPIEDADES ----------
+void initProperties() {
+  ArduinoCloud.setThingId(THING_ID);
+  ArduinoCloud.addProperty(boton, READWRITE, ON_CHANGE, onBotonChange);
+}
+
+void setup() {
+  // Inicializar comunicación serie
+  Serial.begin(9600);
+  delay(1500);
+
+  // Configuración del pin LED
+  pinMode(2, OUTPUT);
+  digitalWrite(2, LOW);
+
+  // Inicializar propiedades IoT Cloud
+  initProperties();
+
+  // Conectar al IoT Cloud
+  ArduinoCloud.begin(ArduinoIoTPreferredConnection);
+
+  // Nivel de debug
+  setDebugMessageLevel(2);
+  ArduinoCloud.printDebugInfo();
+}
+
+void loop() {
+  // Mantener conexión con IoT Cloud
+  ArduinoCloud.update();
+
+  // Mostrar el estado en el monitor serie
+  if (boton) {
+    Serial.println("LED ENCENDIDO desde IoT Cloud");
+  } else {
+    Serial.println("LED APAGADO desde IoT Cloud");
+  }
+
+  delay(1000);
+}
+
+// ---------- CALLBACK ----------
+void onBotonChange()  {
+  if (boton) {
+    digitalWrite(2, HIGH);  // Enciende LED
+    Serial.println("-> Se encendió el LED");
+  } else {
+    digitalWrite(2, LOW);   // Apaga LED
+    Serial.println("-> Se apagó el LED");
+  }
+}
